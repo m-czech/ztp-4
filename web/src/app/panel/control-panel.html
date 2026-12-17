@@ -1,0 +1,82 @@
+<h1>Jaka będzie pogoda?</h1>
+
+<label>
+  Model
+  <select (change)="state.selectDataset($any($event.target).value)">
+    @for (d of state.datasets(); track d.id) {
+      <option [value]="d.id" [selected]="d.id === state.datasetId()">{{ d.name }}</option>
+    }
+  </select>
+</label>
+
+<label>
+  Start modelu (UTC)
+  <select (change)="state.run.set($any($event.target).value)">
+    @for (r of state.runs(); track r) {
+      <option [value]="r" [selected]="r === state.run()">{{ runLabel(r) }}</option>
+    }
+  </select>
+</label>
+
+<label>
+  Zmienna
+  <select (change)="state.variableId.set($any($event.target).value)">
+    @for (v of state.datasetVariables(); track v.id) {
+      <option [value]="v.id" [selected]="v.id === state.variableId()">{{ v.name }}</option>
+    }
+  </select>
+</label>
+
+@if (state.isEnsemble()) {
+  <fieldset>
+    <legend>Prognoza wiązkowa</legend>
+    <label>
+      Produkt
+      <select (change)="onProduct($any($event.target).value)">
+        @for (p of products; track p.id) {
+          <option [value]="p.id" [selected]="p.id === state.productKind()">{{ p.label }}</option>
+        }
+      </select>
+    </label>
+
+    @if (state.productKind() === 'member') {
+      <label>
+        Członek
+        <select (change)="state.member.set(+$any($event.target).value)">
+          @for (m of state.dataset()!.members; track m) {
+            <option [value]="m" [selected]="m === state.member()">{{ m === 0 ? '0 (kontrolny)' : m }}</option>
+          }
+        </select>
+      </label>
+    } @else if (state.productKind().startsWith('prob')) {
+      <label>
+        Próg [{{ state.variable()?.unit }}]
+        <input type="number" step="any" [value]="state.threshold()" (change)="onThreshold($any($event.target).value)" />
+      </label>
+    }
+  </fieldset>
+}
+
+<label>
+  Przezroczystość
+  <input
+    type="range"
+    min="0.1"
+    max="1"
+    step="0.05"
+    [value]="state.opacity()"
+    (input)="state.opacity.set(+$any($event.target).value)"
+  />
+</label>
+
+<nav class="links">
+  @if (pngLink(); as href) {
+    <a [href]="href" target="_blank" rel="noopener">Obraz PNG (Mercator)</a>
+  }
+  @if (jsonLink(); as href) {
+    <a [href]="href" target="_blank" rel="noopener">Pole JSON</a>
+  }
+  <a href="/api/docs" target="_blank" rel="noopener">Dokumentacja API</a>
+</nav>
+
+<p class="status" [class]="state.status().kind" role="status">{{ state.status().text }}</p>
