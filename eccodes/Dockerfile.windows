@@ -1,0 +1,30 @@
+# escape=`
+#
+# Kompilacja ecCodes w kontenerze Windows (Docker Desktop przełączony na "Windows containers"):
+#   docker build -f eccodes/Dockerfile.windows -t pogoda/eccodes:windows .
+#   docker run --rm pogoda/eccodes:windows
+#
+# Etap "build" instaluje Visual Studio Build Tools (MSVC, CMake, Ninja) i uruchamia ten sam skrypt,
+# którego używa się na zwykłym Windowsie (eccodes/build-windows.ps1). Obraz wynikowy zawiera tylko
+# skompilowane ecCodes (C:\eccodes) i środowisko uruchomieniowe Visual C++.
+
+FROM mcr.microsoft.com/windows/servercore:ltsc2022 AS build
+SHELL ["powershell", "-NoProfile", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+
+RUN Invoke-WebRequest https://aka.ms/vs/17/release/vs_buildtools.exe -OutFile C:\vs_buildtools.exe; `
+    $p = Start-Process C:\vs_buildtools.exe -Wait -PassThru -ArgumentList '--quiet', '--wait', '--norestart', '--nocache', `
+        '--installPath', 'C:\BuildTools', '--add', 'Microsoft.VisualStudio.Workload.VCTools', '--includeRecommended'; `
+    if ($p.ExitCode -notin 0, 3010) { throw "Instalacja Build Tools: kod $($p.ExitCode)" }; `
+    Remove-Item C:\vs_buildtools.exe
+
+COPY eccodes/build-windows.ps1 C:/build/build-windows.ps1
+RUN C:\build\build-windows.ps1 -Prefix C:\eccodes -WorkDir C:\build\work; Remove-Item -Recurse -Force C:\build\work
+
+FROM mcr.microsoft.com/windows/servercore:ltsc2022
+SHELL ["powershell", "-NoProfile", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+RUN Invoke-WebRequest https://aka.ms/vs/17/release/vc_redist.x64.exe -OutFile C:\vc_redist.exe; `
+    Start-Process C:\vc_redist.exe -Wait -ArgumentList '/install', '/quiet', '/norestart'; `
+    Remove-Item C:\vc_redist.exe
+COPY --from=build C:/eccodes C:/eccodes
+RUN setx /M PATH $($env:PATH + ';C:\eccodes\bin')
+CMD ["codes_info.exe"]
