@@ -1,11 +1,27 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { MatChipListboxChange, MatChipsModule } from '@angular/material/chips';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSliderModule } from '@angular/material/slider';
 import { PRODUCT_KINDS, ProductKind } from '../api/models';
 import { runLabel } from '../forecast/forecast-math';
 import { ForecastState } from '../forecast/forecast-state';
 
-/** Panel wyboru pola: model, start, zmienna, produkt wiązki, przezroczystość i odnośniki. */
+/** Panel boczny: wybór pola (model, start, zmienna, produkt wiązki) i wygląd mapy. */
 @Component({
   selector: 'app-control-panel',
+  imports: [
+    MatChipsModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatSelectModule,
+    MatSlideToggleModule,
+    MatSliderModule,
+  ],
   templateUrl: './control-panel.html',
   styleUrl: './control-panel.css',
 })
@@ -13,18 +29,12 @@ export class ControlPanel {
   protected readonly state = inject(ForecastState);
   protected readonly products = PRODUCT_KINDS;
   protected readonly runLabel = runLabel;
+  protected readonly percent = (value: number) => `${Math.round(value * 100)}%`;
 
-  /** Widoczny obszar mapy ("w,s,e,n") i jej szerokość w pikselach – do odnośników PNG/JSON. */
-  readonly bbox = input('');
-  readonly width = input(1024);
-
-  protected readonly pngLink = computed(() =>
-    this.state.url('/map.png', { bbox: this.bbox(), width: Math.min(this.width(), 4096), graticule: 10 }),
-  );
-  protected readonly jsonLink = computed(() => this.state.url('', { bbox: this.bbox(), stride: 4 }));
-
-  protected onProduct(kind: string): void {
-    this.state.productKind.set(kind as ProductKind);
+  protected onProduct(event: MatChipListboxChange): void {
+    // Ponowne kliknięcie zaznaczonego chipa odznacza go – produkt musi jednak być zawsze wybrany.
+    if (event.value) this.state.productKind.set(event.value as ProductKind);
+    else event.source.value = this.state.productKind();
   }
 
   protected onThreshold(value: string): void {

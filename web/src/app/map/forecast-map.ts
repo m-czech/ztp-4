@@ -1,6 +1,7 @@
 import {
   ApplicationRef,
   Component,
+  DestroyRef,
   ElementRef,
   EnvironmentInjector,
   afterNextRender,
@@ -55,11 +56,21 @@ export class ForecastMap {
       const opacity = this.state.opacity();
       this.overlay?.setOpacity(opacity);
     });
+    effect(() => this.host.classList.toggle('dark-basemap', this.state.darkBasemap()));
+
+    // Panel boczny zmienia szerokość mapy – Leaflet musi przeliczyć rozmiar.
+    const resize = new ResizeObserver(() => this.map?.invalidateSize());
+    resize.observe(this.host);
+    inject(DestroyRef).onDestroy(() => {
+      resize.disconnect();
+      this.map?.remove();
+    });
   }
 
   private createMap(): void {
     const map = L.map(this.host, { worldCopyJump: true, minZoom: 2 }).setView([52, 19], 5);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      className: 'basemap',
       maxZoom: 12,
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · dane: NOAA NCEP, ECMWF',

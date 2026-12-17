@@ -1,0 +1,32 @@
+<mat-toolbar class="topbar">
+  <button mat-icon-button (click)="drawer.toggle()" [matTooltip]="drawer.opened ? 'Ukryj panel' : 'Pokaż panel'">
+    <mat-icon>{{ drawer.opened ? 'left_panel_close' : 'tune' }}</mat-icon>
+  </button>
+  <mat-icon class="brand">partly_cloudy_day</mat-icon>
+  <div class="heading">
+    <span class="title">Jaka będzie pogoda?</span>
+    <span class="subtitle">{{ subtitle() }}</span>
+  </div>
+  <span class="spacer"></span>
+  <a mat-icon-button [href]="pngLink()" [disabled]="!pngLink()" target="_blank" rel="noopener" matTooltip="Obraz PNG widoku (Mercator)">
+    <mat-icon>image</mat-icon>
+  </a>
+  <a mat-icon-button [href]="jsonLink()" [disabled]="!jsonLink()" target="_blank" rel="noopener" matTooltip="Pole widoku jako JSON">
+    <mat-icon>data_object</mat-icon>
+  </a>
+  <a mat-icon-button href="/api/docs" target="_blank" rel="noopener" matTooltip="Dokumentacja API">
+    <mat-icon>api</mat-icon>
+  </a>
+</mat-toolbar>
+
+<mat-sidenav-container class="body">
+  <mat-sidenav #drawer mode="side" opened>
+    <app-control-panel />
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <mat-progress-bar class="loading" mode="indeterminate" [class.visible]="state.busy()" />
+    <app-forecast-map (viewportChange)="viewport.set($event)" />
+    <app-time-bar class="floating" />
+    <app-legend class="floating" />
+  </mat-sidenav-content>
+</mat-sidenav-container>

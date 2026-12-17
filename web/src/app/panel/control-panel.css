@@ -1,80 +1,63 @@
 :host {
-  top: 12px;
-  left: 56px;
-  width: 260px;
-  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: calc(100% - 110px);
-  overflow: auto;
+  padding: 16px;
 }
 
-h1 {
-  font-size: 17px;
-  margin: 0 0 4px;
-}
-
-label {
+section {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  color: var(--muted);
-  font-size: 12px;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
 }
 
-select,
-input[type='number'] {
-  font: inherit;
-  color: var(--fg);
-  padding: 4px 6px;
-  border: 1px solid #c4ccd4;
-  border-radius: 5px;
-  background: #fff;
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font: var(--mat-sys-title-small);
+  color: var(--mat-sys-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
-fieldset {
-  border: 1px solid #d5dbe1;
-  border-radius: 6px;
-  padding: 6px 8px 8px;
+h2 mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.unit {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.slider-row {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
 }
 
-fieldset legend {
-  font-size: 12px;
-  color: var(--muted);
-  padding: 0 4px;
-}
-
-.links {
+.error {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 4px;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--mat-sys-corner-medium);
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font: var(--mat-sys-body-small);
 }
 
-.links a {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.links a:hover {
-  text-decoration: underline;
-}
-
-.status {
+.busy {
   margin: 0;
-  min-height: 1.4em;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.status.error {
-  color: #b3261e;
-}
-
-.status.busy::before {
-  content: '⏳ ';
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
 }

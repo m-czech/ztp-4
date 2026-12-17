@@ -12,7 +12,7 @@ wartości w punkcie, obrazy PNG w odwzorowaniu Mercatora i kafelki do mapy OpenS
 | Obiektowa struktura danych NWP | [`src/Weather.Domain`](src/Weather.Domain) – `DatasetInfo`, `FieldQuery`/`FieldKey`, `LatLonGrid`, `GridField`, `Variable` (`ModelVariable`/`DerivedVariable`), `Ensemble`, `ForecastProduct` |
 | Prognozy wiązkowe | GEFS (31 członków) i ECMWF ENS (50 członków): członek, średnia, rozrzut, min, max, prawdopodobieństwo przekroczenia progu |
 | Wizualizacja w Mercatorze (PNG) | [`src/Weather.Rendering`](src/Weather.Rendering) – odwzorowanie wg wzorów PROJ (sferyczne EPSG:3857 i elipsoidalne WGS84), własny koder PNG |
-| Interfejs webowy z OSM | [`web/`](web) – Angular 22 + Leaflet/OpenStreetMap, kontener nginx |
+| Interfejs webowy z OSM | [`web/`](web) – Angular 22 + Angular Material + Leaflet/OpenStreetMap, kontener nginx |
 
 ## Uruchomienie (Docker)
 
@@ -79,7 +79,10 @@ serwuje również skompilowany interfejs (bez zbudowanego interfejsu ten krok je
 
 ### Interfejs (Angular)
 
-Samodzielne komponenty, sygnały, bez Zone.js. Stan wyboru (model, start, krok, zmienna, produkt wiązki) trzyma
+Samodzielne komponenty, sygnały, bez Zone.js; komponenty Angular Material (Material 3) z własnym ciemnym motywem
+(`src/styles.scss`: cyjan + pomarańcz, czcionka Inter, ikony Material Symbols). Układ: pasek narzędzi z odnośnikami
+(PNG, JSON, dokumentacja API), wysuwany panel boczny z wyborem pola, nad mapą karty z osią czasu i legendą;
+podkład OSM można przyciemnić (odwrócone barwy kafelków, warstwa prognozy bez zmian). Stan wyboru (model, start, krok, zmienna, produkt wiązki) trzyma
 serwis `ForecastState`; komponenty tylko go czytają i wywołują jego metody.
 
 | Plik | Odpowiedzialność |
@@ -87,9 +90,10 @@ serwis `ForecastState`; komponenty tylko go czytają i wywołują jego metody.
 | `api/weather-api.ts`, `api/models.ts` | Klient REST (HttpClient) i typy odpowiedzi; błędy ProblemDetails → komunikat |
 | `forecast/forecast-state.ts` | Stan i reakcja na zmianę pola: sprawdzenie kafelka 0/0/0, adres warstwy, legenda |
 | `forecast/forecast-math.ts` | Czyste funkcje: adresy API, identyfikator produktu, bbox widoku, skala legendy |
+| `app.html` | Szkielet: `mat-toolbar`, `mat-sidenav`, pasek postępu, mapa z kartami |
 | `map/forecast-map.ts` | Mapa Leaflet (podkład OSM + kafelki prognozy), kliknięcie → dymek |
 | `map/point-forecast.ts` | Treść dymka: wartość w punkcie, statystyki i rozkład członków wiązki (SVG) |
-| `panel/`, `timebar/`, `legend/` | Panel wyboru, suwak kroku z animacją, legenda |
+| `panel/`, `timebar/`, `legend/` | Panel wyboru (`mat-select`, chipy produktów wiązki, `mat-slider`), oś czasu z animacją, legenda |
 
 ## Architektura
 

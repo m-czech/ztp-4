@@ -29,40 +29,59 @@ const PAD = 8;
         </tr>
       </table>
 
-      <!-- Członkowie wiązki jako kropki na osi wartości, czerwona kreska = średnia. -->
+      <!-- Członkowie wiązki jako kropki na osi wartości, pionowa kreska = średnia. -->
       <svg [attr.width]="width" height="34">
-        <line [attr.x1]="pad" y1="14" [attr.x2]="width - pad" y2="14" stroke="#c4ccd4" />
-        <line [attr.x1]="x(e.mean)" y1="5" [attr.x2]="x(e.mean)" y2="23" stroke="#b3261e" stroke-width="2" />
+        <line class="axis" [attr.x1]="pad" y1="14" [attr.x2]="width - pad" y2="14" />
+        <line class="mean" [attr.x1]="x(e.mean)" y1="5" [attr.x2]="x(e.mean)" y2="23" />
         @for (m of validMembers(); track m.member) {
-          <circle [attr.cx]="x(m.value)" cy="14" r="3.5" fill="#1f6fb2" fill-opacity="0.45">
+          <circle [attr.cx]="x(m.value)" cy="14" r="3.5">
             <title>#{{ m.member }}: {{ fmt(m.value) }}</title>
           </circle>
         }
-        <text [attr.x]="pad" y="32" font-size="10" fill="#5b6b7b">{{ fmt(e.min) }}</text>
-        <text [attr.x]="width - pad" y="32" font-size="10" fill="#5b6b7b" text-anchor="end">{{ fmt(e.max) }}</text>
+        <text [attr.x]="pad" y="32">{{ fmt(e.min) }}</text>
+        <text [attr.x]="width - pad" y="32" text-anchor="end">{{ fmt(e.max) }}</text>
       </svg>
     }
   `,
   styles: `
     h3 {
-      margin: 0 0 4px;
-      font-size: 14px;
+      margin: 0 0 2px;
+      font: var(--mat-sys-label-large);
+      color: var(--mat-sys-on-surface-variant);
     }
     .value {
-      font-size: 20px;
-      font-weight: 600;
+      font: var(--mat-sys-headline-small);
+      color: var(--mat-sys-primary);
     }
     table {
       border-collapse: collapse;
-      margin-top: 4px;
-      font-size: 12px;
+      margin-top: 6px;
+      font: var(--mat-sys-body-small);
     }
     td {
-      padding: 1px 8px 1px 0;
+      padding: 1px 10px 1px 0;
+    }
+    td:first-child {
+      color: var(--mat-sys-on-surface-variant);
     }
     svg {
       display: block;
-      margin-top: 6px;
+      margin-top: 8px;
+    }
+    .axis {
+      stroke: var(--mat-sys-outline);
+    }
+    .mean {
+      stroke: var(--mat-sys-tertiary);
+      stroke-width: 2;
+    }
+    circle {
+      fill: var(--mat-sys-primary);
+      fill-opacity: 0.5;
+    }
+    text {
+      font-size: 10px;
+      fill: var(--mat-sys-on-surface-variant);
     }
   `,
 })

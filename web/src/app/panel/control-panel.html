@@ -1,82 +1,86 @@
-<h1>Jaka będzie pogoda?</h1>
+<section>
+  <h2><mat-icon>public</mat-icon>Prognoza</h2>
 
-<label>
-  Model
-  <select (change)="state.selectDataset($any($event.target).value)">
-    @for (d of state.datasets(); track d.id) {
-      <option [value]="d.id" [selected]="d.id === state.datasetId()">{{ d.name }}</option>
+  <mat-form-field appearance="outline">
+    <mat-label>Model</mat-label>
+    <mat-select [value]="state.datasetId()" (selectionChange)="state.selectDataset($event.value)">
+      @for (d of state.datasets(); track d.id) {
+        <mat-option [value]="d.id">{{ d.name }}</mat-option>
+      }
+    </mat-select>
+    @if (state.dataset(); as d) {
+      <mat-hint>{{ d.provider }} · {{ d.isEnsemble ? d.members.length + ' członków' : 'deterministyczny' }}</mat-hint>
     }
-  </select>
-</label>
+  </mat-form-field>
 
-<label>
-  Start modelu (UTC)
-  <select (change)="state.run.set($any($event.target).value)">
-    @for (r of state.runs(); track r) {
-      <option [value]="r" [selected]="r === state.run()">{{ runLabel(r) }}</option>
-    }
-  </select>
-</label>
+  <mat-form-field appearance="outline">
+    <mat-label>Start modelu (UTC)</mat-label>
+    <mat-select [value]="state.run()" (selectionChange)="state.run.set($event.value)" [disabled]="!state.runs().length">
+      @for (r of state.runs(); track r) {
+        <mat-option [value]="r">{{ runLabel(r) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
 
-<label>
-  Zmienna
-  <select (change)="state.variableId.set($any($event.target).value)">
-    @for (v of state.datasetVariables(); track v.id) {
-      <option [value]="v.id" [selected]="v.id === state.variableId()">{{ v.name }}</option>
-    }
-  </select>
-</label>
+  <mat-form-field appearance="outline">
+    <mat-label>Zmienna</mat-label>
+    <mat-select [value]="state.variableId()" (selectionChange)="state.variableId.set($event.value)">
+      @for (v of state.datasetVariables(); track v.id) {
+        <mat-option [value]="v.id">{{ v.name }} <span class="unit">[{{ v.unit }}]</span></mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</section>
 
 @if (state.isEnsemble()) {
-  <fieldset>
-    <legend>Prognoza wiązkowa</legend>
-    <label>
-      Produkt
-      <select (change)="onProduct($any($event.target).value)">
-        @for (p of products; track p.id) {
-          <option [value]="p.id" [selected]="p.id === state.productKind()">{{ p.label }}</option>
-        }
-      </select>
-    </label>
+  <section>
+    <h2><mat-icon>stacked_line_chart</mat-icon>Prognoza wiązkowa</h2>
+
+    <mat-chip-listbox aria-label="Produkt wiązki" [value]="state.productKind()" (change)="onProduct($event)">
+      @for (p of products; track p.id) {
+        <mat-chip-option [value]="p.id" [title]="p.label">{{ p.short }}</mat-chip-option>
+      }
+    </mat-chip-listbox>
 
     @if (state.productKind() === 'member') {
-      <label>
-        Członek
-        <select (change)="state.member.set(+$any($event.target).value)">
+      <mat-form-field appearance="outline">
+        <mat-label>Członek</mat-label>
+        <mat-select [value]="state.member()" (selectionChange)="state.member.set($event.value)">
           @for (m of state.dataset()!.members; track m) {
-            <option [value]="m" [selected]="m === state.member()">{{ m === 0 ? '0 (kontrolny)' : m }}</option>
+            <mat-option [value]="m">{{ m === 0 ? '0 (kontrolny)' : m }}</mat-option>
           }
-        </select>
-      </label>
+        </mat-select>
+      </mat-form-field>
     } @else if (state.productKind().startsWith('prob')) {
-      <label>
-        Próg [{{ state.variable()?.unit }}]
-        <input type="number" step="any" [value]="state.threshold()" (change)="onThreshold($any($event.target).value)" />
-      </label>
+      <mat-form-field appearance="outline">
+        <mat-label>Próg</mat-label>
+        <input matInput type="number" step="any" [value]="state.threshold()" (change)="onThreshold($any($event.target).value)" />
+        <span matTextSuffix>{{ state.variable()?.unit }}</span>
+      </mat-form-field>
     }
-  </fieldset>
+  </section>
 }
 
-<label>
-  Przezroczystość
-  <input
-    type="range"
-    min="0.1"
-    max="1"
-    step="0.05"
-    [value]="state.opacity()"
-    (input)="state.opacity.set(+$any($event.target).value)"
-  />
-</label>
+<section>
+  <h2><mat-icon>layers</mat-icon>Mapa</h2>
 
-<nav class="links">
-  @if (pngLink(); as href) {
-    <a [href]="href" target="_blank" rel="noopener">Obraz PNG (Mercator)</a>
-  }
-  @if (jsonLink(); as href) {
-    <a [href]="href" target="_blank" rel="noopener">Pole JSON</a>
-  }
-  <a href="/api/docs" target="_blank" rel="noopener">Dokumentacja API</a>
-</nav>
+  <div class="slider-row">
+    <span>Krycie warstwy</span>
+    <mat-slider min="0.1" max="1" step="0.05" discrete [displayWith]="percent">
+      <input matSliderThumb [value]="state.opacity()" (valueChange)="state.opacity.set($event)" />
+    </mat-slider>
+  </div>
 
-<p class="status" [class]="state.status().kind" role="status">{{ state.status().text }}</p>
+  <mat-slide-toggle [checked]="state.darkBasemap()" (change)="state.darkBasemap.set($event.checked)">
+    Ciemny podkład
+  </mat-slide-toggle>
+</section>
+
+@if (state.status().kind === 'error') {
+  <div class="error" role="alert">
+    <mat-icon>error</mat-icon>
+    <span>{{ state.status().text }}</span>
+  </div>
+} @else if (state.busy()) {
+  <p class="busy" role="status">{{ state.status().text }}</p>
+}

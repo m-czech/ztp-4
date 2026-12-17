@@ -1,0 +1,103 @@
+@use '@angular/material' as mat;
+
+// Ciemny motyw Material 3: cyjan (główny) + pomarańcz (akcent), gęstszy układ formularzy.
+html {
+  color-scheme: dark;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$cyan-palette,
+        tertiary: mat.$orange-palette,
+        theme-type: dark,
+      ),
+      typography: (
+        plain-family: 'Inter, system-ui, sans-serif',
+        brand-family: 'Inter, system-ui, sans-serif',
+      ),
+      density: -2,
+    )
+  );
+  // Nieaktywna część suwaka ma być widoczna także na ciemnych kartach.
+  @include mat.slider-overrides(
+    (
+      inactive-track-color: var(--mat-sys-outline),
+    )
+  );
+}
+
+html,
+body,
+app-root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+/* Karty unoszące się nad mapą (położenie ustala każdy komponent w :host). */
+.floating {
+  position: absolute;
+  z-index: 1000;
+  background: color-mix(in srgb, var(--mat-sys-surface-container) 92%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--mat-sys-on-surface);
+  border-radius: var(--mat-sys-corner-large);
+  box-shadow: var(--mat-sys-level3);
+}
+
+/* Leaflet w barwach motywu. */
+.leaflet-container {
+  background: var(--mat-sys-surface-container-lowest);
+  font: var(--mat-sys-body-medium);
+}
+
+.leaflet-bar {
+  border: none !important;
+  box-shadow: var(--mat-sys-level2) !important;
+  border-radius: var(--mat-sys-corner-medium) !important;
+  overflow: hidden;
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  border-color: var(--mat-sys-outline-variant);
+}
+
+.leaflet-control-attribution {
+  background: color-mix(in srgb, var(--mat-sys-surface-container) 80%, transparent) !important;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.leaflet-control-attribution a {
+  color: var(--mat-sys-primary);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  box-shadow: var(--mat-sys-level3);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: var(--mat-sys-corner-large);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.leaflet-popup-content .error {
+  color: var(--mat-sys-error);
+}
+
+/* Ciemny podkład: odwrócone kafelki OSM, warstwa prognozy bez zmian. */
+.dark-basemap .basemap {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85) saturate(0.5);
+}

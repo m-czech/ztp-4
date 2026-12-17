@@ -75,13 +75,13 @@ export interface FieldSelection {
 }
 
 export const PRODUCT_KINDS = [
-  { id: 'member', label: 'Pojedynczy członek' },
-  { id: 'mean', label: 'Średnia' },
-  { id: 'spread', label: 'Rozrzut (odch. std.)' },
-  { id: 'min', label: 'Minimum' },
-  { id: 'max', label: 'Maksimum' },
-  { id: 'prob-above', label: 'Prawdopodobieństwo > próg' },
-  { id: 'prob-below', label: 'Prawdopodobieństwo < próg' },
+  { id: 'member', label: 'Pojedynczy członek', short: 'Członek' },
+  { id: 'mean', label: 'Średnia', short: 'Średnia' },
+  { id: 'spread', label: 'Rozrzut (odch. std.)', short: 'Rozrzut' },
+  { id: 'min', label: 'Minimum', short: 'Min' },
+  { id: 'max', label: 'Maksimum', short: 'Max' },
+  { id: 'prob-above', label: 'Prawdopodobieństwo > próg', short: 'P(> próg)' },
+  { id: 'prob-below', label: 'Prawdopodobieństwo < próg', short: 'P(< próg)' },
 ] as const;
 
 export type ProductKind = (typeof PRODUCT_KINDS)[number]['id'];

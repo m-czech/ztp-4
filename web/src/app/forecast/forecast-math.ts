@@ -11,17 +11,17 @@ export function runLabel(run: string): string {
   return date ? `${date.toISOString().replace('T', ' ').slice(0, 13)} UTC` : run;
 }
 
-export function stepLabel(run: string, step: number): string {
+/** Czas ważności prognozy (start + krok) w czasie lokalnym przeglądarki. */
+export function validTimeLabel(run: string, step: number): string {
   const start = parseRun(run);
-  if (!start) return `+${step} h`;
-  const valid = new Date(start.getTime() + step * 3_600_000);
-  return `+${step} h · ${valid.toLocaleString('pl-PL', {
+  if (!start) return '';
+  return new Date(start.getTime() + step * 3_600_000).toLocaleString('pl-PL', {
     weekday: 'short',
     day: '2-digit',
     month: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-  })}`;
+  });
 }
 
 /** Identyfikator produktu wiązki rozumiany przez API (pusty dla modeli deterministycznych). */

@@ -28,8 +28,10 @@ export class ForecastState {
   readonly member = signal(0);
   readonly threshold = signal(0);
   readonly opacity = signal(0.7);
+  readonly darkBasemap = signal(true);
 
   readonly status = signal<Status>({ text: '', kind: '' });
+  readonly busy = computed(() => this.status().kind === 'busy');
   /** Szablon {z}/{x}/{y} warstwy prognozy; pusty, dopóki pole nie zostanie pobrane. */
   readonly tileUrl = signal('');
   readonly legend = signal<Legend | null>(null);

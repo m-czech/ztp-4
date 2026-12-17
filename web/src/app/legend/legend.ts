@@ -8,8 +8,12 @@ import { ForecastState } from '../forecast/forecast-state';
   template: `
     @if (state.legend(); as legend) {
       <div class="title">
-        {{ state.variable()?.name }}{{ state.productLabel() ? ' – ' + state.productLabel() : '' }} [{{ legend.unit }}]
+        <span>{{ state.variable()?.name }}</span>
+        <span class="unit">{{ legend.unit }}</span>
       </div>
+      @if (state.productLabel(); as product) {
+        <div class="product">{{ product }}</div>
+      }
       <div class="bar"><div [style.background]="scale()!.gradient"></div></div>
       <div class="ticks">
         @for (tick of scale()!.ticks; track tick.value) {
@@ -20,46 +24,53 @@ import { ForecastState } from '../forecast/forecast-state';
   `,
   styles: `
     :host {
-      right: 12px;
-      bottom: 80px;
-      padding: 8px 10px;
-      width: 260px;
+      right: 16px;
+      bottom: 96px;
+      padding: 12px 16px 8px;
+      width: 280px;
     }
     :host:empty {
       display: none;
     }
     .title {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      font: var(--mat-sys-title-small);
+    }
+    .unit {
+      color: var(--mat-sys-primary);
+    }
+    .product {
+      font: var(--mat-sys-label-medium);
+      color: var(--mat-sys-tertiary);
     }
     /* Szachownica pod gradientem pokazuje przezroczystość niskich wartości. */
     .bar {
       position: relative;
-      height: 12px;
-      border-radius: 3px;
-      border: 1px solid #c4ccd4;
+      height: 10px;
+      margin-top: 8px;
+      border-radius: var(--mat-sys-corner-full);
+      overflow: hidden;
       background-image:
-        linear-gradient(45deg, #ddd 25%, transparent 25%, transparent 75%, #ddd 75%),
-        linear-gradient(45deg, #ddd 25%, transparent 25%, transparent 75%, #ddd 75%);
+        linear-gradient(45deg, #555 25%, transparent 25%, transparent 75%, #555 75%),
+        linear-gradient(45deg, #555 25%, transparent 25%, transparent 75%, #555 75%);
       background-size: 8px 8px;
       background-position: 0 0, 4px 4px;
     }
     .bar > div {
       position: absolute;
       inset: 0;
-      border-radius: 2px;
     }
     .ticks {
       position: relative;
-      height: 16px;
-      font-size: 11px;
-      color: var(--muted);
+      height: 18px;
+      font: var(--mat-sys-label-small);
+      color: var(--mat-sys-on-surface-variant);
     }
     .ticks span {
       position: absolute;
       transform: translateX(-50%);
-      top: 2px;
+      top: 3px;
     }
   `,
 })
