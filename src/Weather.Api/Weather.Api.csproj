@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\Weather.Data\Weather.Data.csproj" />
+    <ProjectReference Include="..\Weather.Rendering\Weather.Rendering.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageReference Include="Scalar.AspNetCore" Version="3.5.2" />
+  </ItemGroup>
+</Project>

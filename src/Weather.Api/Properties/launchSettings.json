@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "Weather.Api": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5081",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "StaticFiles": "../../web"
+      }
+    }
+  }
+}

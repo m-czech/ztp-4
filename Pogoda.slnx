@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Weather.Eccodes/Weather.Eccodes.csproj" />
+    <Project Path="src/Weather.Domain/Weather.Domain.csproj" />
+    <Project Path="src/Weather.Rendering/Weather.Rendering.csproj" />
+    <Project Path="src/Weather.Data/Weather.Data.csproj" />
+    <Project Path="src/Weather.Api/Weather.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Weather.Tests/Weather.Tests.csproj" />
+  </Folder>
+</Solution>
