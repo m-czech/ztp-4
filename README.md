@@ -3,7 +3,7 @@
 Serwis prognoz numerycznych oparty na modelach **NCEP GFS/GEFS** i **ECMWF IFS (HRES/ENS)**.
 Pliki GRIB dekoduje biblioteka **ecCodes** skompilowana ze źródeł (Linux i Windows) i wywoływana z C# przez
 własne wiązania P/Invoke. Usługa REST (ASP.NET Core, .NET 10) udostępnia pola prognostyczne jako JSON,
-wartości w punkcie, obrazy PNG w odwzorowaniu Mercatora i kafelki do mapy OpenStreetMap (Leaflet).
+wartości w punkcie, obrazy PNG w odwzorowaniu Mercatora i kafelki do mapy OpenStreetMap w interfejsie Angular (Leaflet).
 
 | Wymaganie | Realizacja |
 |---|---|
@@ -12,7 +12,7 @@ wartości w punkcie, obrazy PNG w odwzorowaniu Mercatora i kafelki do mapy OpenS
 | Obiektowa struktura danych NWP | [`src/Weather.Domain`](src/Weather.Domain) – `DatasetInfo`, `FieldQuery`/`FieldKey`, `LatLonGrid`, `GridField`, `Variable` (`ModelVariable`/`DerivedVariable`), `Ensemble`, `ForecastProduct` |
 | Prognozy wiązkowe | GEFS (31 członków) i ECMWF ENS (50 członków): członek, średnia, rozrzut, min, max, prawdopodobieństwo przekroczenia progu |
 | Wizualizacja w Mercatorze (PNG) | [`src/Weather.Rendering`](src/Weather.Rendering) – odwzorowanie wg wzorów PROJ (sferyczne EPSG:3857 i elipsoidalne WGS84), własny koder PNG |
-| Interfejs webowy z OSM | [`web/`](web) – Leaflet + OpenStreetMap, kontener nginx |
+| Interfejs webowy z OSM | [`web/`](web) – Angular 22 + Leaflet/OpenStreetMap, kontener nginx |
 
 ## Uruchomienie (Docker)
 
@@ -25,7 +25,8 @@ docker compose up --build
 * porty można zmienić: `WEB_PORT=8000 API_PORT=5000 docker compose up`
 
 Pierwsza budowa kompiluje libaec i ecCodes (kilka minut). Testy jednostkowe i integracyjne (z prawdziwym
-`libeccodes.so`) uruchamiają się w etapie `build` – nieprzechodzące testy przerywają budowę obrazu.
+`libeccodes.so`) uruchamiają się w etapie `build`, a testy interfejsu (Vitest) przy budowie obrazu `web` –
+nieprzechodzące testy przerywają budowę obrazu.
 
 Narzędzia ecCodes (np. do podejrzenia pobranych plików z wolumenu `/data`):
 
@@ -39,7 +40,7 @@ docker compose run --rm eccodes sh -c 'grib_ls /data/*.bin'
 | Obraz | Zawartość |
 |---|---|
 | `pogoda/api` | runtime ASP.NET 10 + `/opt/eccodes` (biblioteka, definicje, narzędzia), wolumen `/data` na pliki GRIB |
-| `pogoda/web` | nginx: pliki interfejsu + proxy `/api/` → `api:8080` |
+| `pogoda/web` | nginx: skompilowany interfejs Angular (etap `node:24` → `ng test` + `ng build`) + proxy `/api/` → `api:8080` |
 | `pogoda/eccodes` | SDK + ecCodes ze źródeł (profil `tools`) |
 | `pogoda/eccodes:windows` | ecCodes skompilowane MSVC w kontenerze Windows (`docker build -f eccodes/Dockerfile.windows .`, wymaga trybu Windows containers) |
 
@@ -52,7 +53,7 @@ docker compose run --rm eccodes sh -c 'grib_ls /data/*.bin'
 #   --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
 powershell -ExecutionPolicy Bypass -File eccodes\build-windows.ps1 -Prefix C:\eccodes
 $env:Weather__EccodesLibraryPath = "C:\eccodes\bin\eccodes.dll"
-dotnet run --project src\Weather.Api        # http://localhost:5081 – API + interfejs
+dotnet run --project src\Weather.Api        # http://localhost:5081 – API
 ```
 
 **Linux**
@@ -63,12 +64,37 @@ sudo PREFIX=/opt/eccodes eccodes/build-linux.sh
 LD_LIBRARY_PATH=/opt/eccodes/lib dotnet run --project src/Weather.Api
 ```
 
-Profil `launchSettings.json` ustawia `StaticFiles=../../web`, więc API serwuje wtedy również interfejs.
+**Interfejs (Node.js 22.22+/24.15+)**
+
+```bash
+cd web
+npm ci
+npm start              # http://localhost:4200 – ng serve, /api/ przekazywane do http://localhost:5081 (proxy.conf.json)
+npm test               # testy Vitest
+npm run build          # web/dist/web/browser
+```
+
+Profil `launchSettings.json` ustawia `StaticFiles=../../web/dist/web/browser`, więc po `npm run build` API
+serwuje również skompilowany interfejs (bez zbudowanego interfejsu ten krok jest pomijany).
+
+### Interfejs (Angular)
+
+Samodzielne komponenty, sygnały, bez Zone.js. Stan wyboru (model, start, krok, zmienna, produkt wiązki) trzyma
+serwis `ForecastState`; komponenty tylko go czytają i wywołują jego metody.
+
+| Plik | Odpowiedzialność |
+|---|---|
+| `api/weather-api.ts`, `api/models.ts` | Klient REST (HttpClient) i typy odpowiedzi; błędy ProblemDetails → komunikat |
+| `forecast/forecast-state.ts` | Stan i reakcja na zmianę pola: sprawdzenie kafelka 0/0/0, adres warstwy, legenda |
+| `forecast/forecast-math.ts` | Czyste funkcje: adresy API, identyfikator produktu, bbox widoku, skala legendy |
+| `map/forecast-map.ts` | Mapa Leaflet (podkład OSM + kafelki prognozy), kliknięcie → dymek |
+| `map/point-forecast.ts` | Treść dymka: wartość w punkcie, statystyki i rozkład członków wiązki (SVG) |
+| `panel/`, `timebar/`, `legend/` | Panel wyboru, suwak kroku z animacją, legenda |
 
 ## Architektura
 
 ```
- web (Leaflet/OSM) ──HTTP──▶ Weather.Api ──▶ ForecastService ──▶ ForecastProduct.ResolveAsync
+ web (Angular/OSM) ─HTTP──▶ Weather.Api ──▶ ForecastService ──▶ ForecastProduct.ResolveAsync
                               │  FieldRenderer + ColorScaleCatalog        │
                               │  (Weather.Rendering, Mercator → PNG)      ▼
                               │                               IFieldProvider (ForecastFieldProvider)
@@ -170,4 +196,5 @@ Testy porównują wyniki z programem `proj` (np. `+proj=merc +ellps=WGS84`, `+la
 ```bash
 dotnet test            # lokalnie; test integracyjny z ecCodes jest pomijany, gdy brak biblioteki
 docker build --target build .   # wszystkie testy, w tym dekodowanie próbki GRIB2 przez libeccodes.so
+cd web && npm test     # interfejs: funkcje pomocnicze, ForecastState (HttpTestingController), dymek punktu
 ```
