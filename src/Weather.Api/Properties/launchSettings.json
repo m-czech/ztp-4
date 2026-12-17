@@ -3,10 +3,11 @@
     "Weather.Api": {
       "commandName": "Project",
       "launchBrowser": true,
+      "launchUrl": "api/docs",
       "applicationUrl": "http://localhost:5081",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "StaticFiles": "../../web"
+        "StaticFiles": "../../web/dist/web/browser"
       }
     }
   }

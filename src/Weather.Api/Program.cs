@@ -24,13 +24,12 @@ EccodesLibrary.Configure(app.Services.GetRequiredService<IOptions<WeatherOptions
 app.UseExceptionHandler();
 app.UseCors();
 
-// Interfejs webowy serwowany przez API (uruchomienie bez Dockera); w Dockerze robi to nginx.
-if (app.Configuration["StaticFiles"] is { Length: > 0 } staticFiles)
+// Zbudowany interfejs webowy (web/dist) serwowany przez API przy uruchomieniu bez Dockera; w Dockerze robi to nginx.
+if (app.Configuration["StaticFiles"] is { Length: > 0 } staticFiles
+    && Path.GetFullPath(staticFiles, app.Environment.ContentRootPath) is var staticRoot
+    && Directory.Exists(staticRoot))
 {
-    app.UseFileServer(new FileServerOptions
-    {
-        FileProvider = new PhysicalFileProvider(Path.GetFullPath(staticFiles, app.Environment.ContentRootPath)),
-    });
+    app.UseFileServer(new FileServerOptions { FileProvider = new PhysicalFileProvider(staticRoot) });
 }
 
 app.MapOpenApi("/api/openapi/{documentName}.json");
