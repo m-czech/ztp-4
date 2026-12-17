@@ -1,0 +1,41 @@
+# docker compose up --build   → http://localhost:8090 (interfejs), http://localhost:5090/api/docs (API)
+# Porty można zmienić: WEB_PORT=... API_PORT=... docker compose up
+# docker compose run --rm eccodes grib_ls /data/<plik>   → narzędzia ecCodes (profil "tools")
+name: pogoda
+
+services:
+  api:
+    build:
+      context: .
+      target: api
+    image: pogoda/api
+    environment:
+      Weather__MemoryCacheMegabytes: "1536"
+    volumes:
+      - grib-cache:/data
+    ports:
+      - "${API_PORT:-5090}:8080"
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    image: pogoda/web
+    ports:
+      - "${WEB_PORT:-8090}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  eccodes:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: eccodes-build
+    image: pogoda/eccodes
+    volumes:
+      - grib-cache:/data:ro
+    entrypoint: []
+    command: ["codes_info"]
+
+volumes:
+  grib-cache:
